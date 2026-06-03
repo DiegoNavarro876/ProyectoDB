@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>BDF MARKET - Sistema de Inventario | Gestión Total</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, 'Inter', sans-serif;
+            background: #0a0c10;
+            background-image: radial-gradient(circle at 25% 0%, #1e1f2a 0%, #030507 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        /* Contenedor principal estilo "card" oscura */
+        .bdf-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: #0F1117;
+            border-radius: 32px;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.8), 0 0 0 1px rgba(255, 140, 0, 0.15);
+            overflow: hidden;
+            backdrop-filter: blur(0px);
+            transition: all 0.2s;
+        }
+
+        /* HEADER estilo BDF MARKET con LOGO CIRCULAR */
+        .bdf-header {
+            background: #000000dd;
+            background: linear-gradient(95deg, #000000 0%, #1a1c24 100%);
+            padding: 20px 32px;
+            border-bottom: 3px solid #f39c12;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        /* LOGO CIRCULAR PERSONALIZADO - IMAGEN PROPIA */
+        .circular-logo {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #f39c12;
+            box-shadow: 0 0 12px rgba(243,156,18,0.4);
+            background-color: #1e1f2a; /* fallback mientras carga */
+            transition: transform 0.2s;
+        }
+        .circular-logo:hover {
+            transform: scale(1.02);
+            border-color: #ffae42;
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .logo-area h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #FFB347, #FF8C00);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            line-height: 1.2;
+        }
+        .badge-market {
+            background: #f39c12;
+            color: #0a0c10;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .slogan {
+            color: #bbb;
+            font-size: 0.8rem;
+            border-left: 1px solid #f39c1255;
+            padding-left: 16px;
+            margin-left: 6px;
+        }
+
+        .header-stats-mini {
+            display: flex;
+            gap: 20px;
+            background: #1e2129;
+            padding: 8px 20px;
+            border-radius: 60px;
+        }
+
+        .mini-stat {
+            color: #FFB347;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .mini-stat span {
+            color: white;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+
+        /* NAV TABS */
+        .bdf-nav {
+            background: #0B0D12;
+            display: flex;
+            flex-wrap: wrap;
+            padding: 0 16px;
+            gap: 4px;
+            border-bottom: 1px solid #2a2e3a;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: #ccc;
+            font-weight: 600;
+            padding: 14px 24px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab-btn:hover {
+            color: #FFB347;
+            background: #1f212a;
+        }
+        .tab-btn.active {
+            color: #FFB347;
+            border-bottom-color: #f39c12;
+            background: #161a22;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 28px 32px;
+            animation: fadeSlideUp 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* CARDS DASHBOARD */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: #13161F;
+            border-radius: 24px;
+            padding: 22px 18px;
+            border: 1px solid #2c2f3a;
+            transition: transform 0.2s, border-color 0.2s;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+        .stat-card:hover { border-color: #f39c12; transform: translateY(-3px);}
+        .stat-card h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; color: #f39c12; margin-bottom: 12px; font-weight: 600;}
+        .stat-card .number { font-size: 2.6rem; font-weight: 800; color: white; line-height: 1.2;}
+        .stat-card .sub { font-size: 0.75rem; color: #aaa; margin-top: 8px;}
+
+        /* tablas oscuras */
+        .dark-table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            margin-top: 20px;
+            background: #101218;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem;}
+        th { text-align: left; padding: 14px 12px; background: #1b1e28; color: #FFB347; font-weight: 600; border-bottom: 1px solid #2f3542;}
+        td { padding: 12px 12px; border-bottom: 1px solid #242833; color: #e2e4e9;}
+        tr:hover td { background: #1a1d26;}
+
+        button {
+            background: #f39c12;
+            border: none;
+            color: #0a0c10;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        button:hover { background: #e67e22; transform: scale(0.98); box-shadow: 0 4px 12px rgba(243,156,18,0.3);}
+        button.danger { background: #c0392b; color: white;}
+        button.danger:hover { background: #a82313;}
+        button.outline-dark { background: #2c2f3a; color: #FFB347; border: 1px solid #f39c1250;}
+
+        .search-bar { display: flex; gap: 12px; margin-bottom: 25px; flex-wrap: wrap;}
+        input, select, textarea {
+            background: #1E2129;
+            border: 1px solid #353b48;
+            padding: 10px 14px;
+            border-radius: 40px;
+            color: white;
+            font-size: 0.85rem;
+            outline: none;
+            width: 100%;
+        }
+        input:focus, select:focus { border-color: #f39c12;}
+
+        .form-group { margin-bottom: 18px;}
+        label { display: block; margin-bottom: 6px; font-weight: 500; color: #FFB347; font-size: 0.8rem;}
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: #12141c;
+            border-radius: 32px;
+            max-width: 550px;
+            width: 90%;
+            border: 1px solid #f39c1255;
+            padding: 24px;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.6);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2c2f3a;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 { color: #FFB347; font-size: 1.5rem;}
+        .close { font-size: 28px; cursor: pointer; color: #aaa; transition: 0.2s;}
+        .close:hover { color: #f39c12;}
+
+        .alert {
+            padding: 12px 20px;
+            border-radius: 60px;
+            margin: 16px 24px 0 24px;
+            display: none;
+            font-weight: 500;
+        }
+        .alert.success { background: #1e4620; color: #b9f6ca; border-left: 5px solid #4caf50;}
+        .alert.error { background: #5a1e1a; color: #ffb4a2; border-left: 5px solid #f44336;}
+
+        @media (max-width: 760px) {
+            .bdf-header { flex-direction: column; align-items: start;}
+            .tab-btn { padding: 10px 14px; font-size: 0.75rem;}
+            .tab-content { padding: 20px;}
+            .circular-logo { width: 48px; height: 48px;}
+        }
+    </style>
+</head>
+<body>
+<div class="bdf-container">
+    <div class="bdf-header">
+        <div class="logo-area">
+            <!-- LOGO CIRCULAR: Puedes cambiar la URL por la ruta de tu imagen (local o externa) -->
+           <img src="/static/logo.png" alt="Logo BDF Market" class="circular-logo" id="customLogo" onerror="this.src='https://ui-avatars.com/api/?background=F39C12&color=fff&rounded=true&size=58&bold=true&name=BDF'">
+            <div class="logo-text">
+                <h1>BDF MARKET</h1>
+                <div class="badge-market">INVENTORY PRO</div>
+            </div>
+            <div class="slogan">Bueno, Diverso y Fresco</div>
+        </div>
+        <div class="header-stats-mini">
+            <div class="mini-stat">⚡ SISTEMA <span>ACTIVO</span></div>
+            <div class="mini-stat">🛒 GESTIÓN <span>TOTAL</span></div>
+        </div>
+    </div>
+
+    <nav class="bdf-nav">
+        <button class="tab-btn active" data-tab="dashboard">📊 DASHBOARD</button>
+        <button class="tab-btn" data-tab="products">📦 PRODUCTOS</button>
+        <button class="tab-btn" data-tab="movements">🔄 MOVIMIENTOS</button>
+        <button class="tab-btn" data-tab="expired">⚠️ EXPIRADOS</button>
+        <button class="tab-btn" data-tab="categories">🏷️ CATEGORÍAS</button>
+        <button class="tab-btn" data-tab="suppliers">🚚 PROVEEDORES</button>
+        <button class="tab-btn" data-tab="employees">👥 EMPLEADOS</button>
+    </nav>
+
+    <div id="alert" class="alert"></div>
+
+    <!-- DASHBOARD real (datos desde backend) -->
+    <div id="dashboard" class="tab-content active">
+        <h2 style="color:white; margin-bottom:20px;">📊 Panel BDF Market</h2>
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><h3>Total Productos</h3><div class="number" id="totalProducts">-</div><div class="sub">artículos activos</div></div>
+            <div class="stat-card"><h3>Stock Bajo (≤10)</h3><div class="number" id="lowStock">-</div><div class="sub">requieren reposición</div></div>
+            <div class="stat-card"><h3>Productos Expirados</h3><div class="number" id="expiredCount">-</div><div class="sub">para baja</div></div>
+            <div class="stat-card"><h3>Valor Inventario</h3><div class="number" id="inventoryValue">-</div><div class="sub">precio venta total</div></div>
+        </div>
+        <h3 style="color:#FFB347; margin: 20px 0 12px 0;">⚠️ ALERTAS DE STOCK CRÍTICO</h3>
+        <div id="lowStockTable"></div>
+    </div>
+
+    <div id="products" class="tab-content">
+        <h2 style="color:white;">📦 Catálogo de Productos</h2>
+        <button onclick="openProductModal()" style="margin: 16px 0;">+ Nuevo Producto</button>
+        <div class="search-bar"><input type="text" id="productSearch" placeholder="🔍 Buscar por nombre o código de barras..." onkeyup="searchProducts()"></div>
+        <div id="productsTable"></div>
+    </div>
+
+    <div id="movements" class="tab-content">
+        <h2 style="color:white;">🔄 Movimientos de Inventario</h2>
+        <button onclick="openMovementModal()" style="margin-bottom:20px;">+ Registrar Movimiento</button>
+        <div id="movementsTable">Cargando movimientos desde BD...</div>
+    </div>
+
+    <div id="expired" class="tab-content"><h2 style="color:white;">⚠️ Productos Expirados</h2><button onclick="openExpiredModal()">+ Registrar Producto Expirado</button><div id="expiredTable"></div></div>
+    <div id="categories" class="tab-content"><h2 style="color:white;">🏷️ Categorías</h2><button onclick="openCategoryModal()">+ Nueva Categoría</button><div id="categoriesTable"></div></div>
+    <div id="suppliers" class="tab-content"><h2 style="color:white;">🚚 Proveedores</h2><button onclick="openSupplierModal()">+ Nuevo Proveedor</button><div id="suppliersTable"></div></div>
+    <div id="employees" class="tab-content"><h2 style="color:white;">👥 Empleados</h2><button onclick="openEmployeeModal()">+ Nuevo Empleado</button><div id="employeesTable"></div></div>
+</div>
+
+<div id="genericModal" class="modal"><div class="modal-content"><div class="modal-header"><h3 id="modalTitle">Título</h3><span class="close" onclick="closeModal()">&times;</span></div><div id="modalBody"></div></div></div>
+
+<script>
+    // ======================= CONFIGURACIÓN =======================
+    const API_URL = '/api';
+    let currentEditId = null, currentModalType = null;
+    let currentUser = null;
+
+    function showAlert(message, type = 'success') {
+        const alertDiv = document.getElementById('alert');
+        alertDiv.className = `alert ${type}`;
+        alertDiv.textContent = message;
+        alertDiv.style.display = 'block';
+        setTimeout(() => { alertDiv.style.display = 'none'; }, 3200);
+    }
+
+    function closeModal() { document.getElementById('genericModal').style.display = 'none'; currentEditId = null; currentModalType = null; }
+    function openModal(title, content) { document.getElementById('modalTitle').textContent = title; document.getElementById('modalBody').innerHTML = content; document.getElementById('genericModal').style.display = 'flex'; }
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // ======================= CONTROL DE SESIÓN =======================
+    async function checkSession() {
+        try {
+            const response = await fetch('/api/me', { credentials: 'include' });
+            if (!response.ok) {
+                window.location.href = '/login';
+                return false;
+            }
+            currentUser = await response.json();
+            
+            // Mostrar usuario en el header
+            displayUserInfo();
+            addLogoutButton();
+            
+            // Ocultar pestaña de empleados si no es admin
+            if (currentUser.role !== 'admin') {
+                const employeesTab = document.querySelector('[data-tab="employees"]');
+                if (employeesTab) employeesTab.style.display = 'none';
+            }
+            
+            return true;
+        } catch (error) {
+            window.location.href = '/login';
+            return false;
+        }
+    }
+
+    function displayUserInfo() {
+        // Buscar o crear el contenedor de usuario en el header
+        let userContainer = document.querySelector('.user-info-container');
+        
+        if (!userContainer) {
+            // Crear contenedor si no existe
+            userContainer = document.createElement('div');
+            userContainer.className = 'user-info-container';
+            userContainer.style.display = 'flex';
+            userContainer.style.alignItems = 'center';
+            userContainer.style.gap = '12px';
+            userContainer.style.marginRight = '16px';
+            
+            // Insertar antes del header-stats-mini
+            const headerStats = document.querySelector('.header-stats-mini');
+            const header = document.querySelector('.bdf-header');
+            if (header && headerStats) {
+                header.insertBefore(userContainer, headerStats);
+            }
+        }
+        
+        // Actualizar contenido
+        const roleEmoji = currentUser.role === 'admin' ? '👑' : '🛒';
+        const roleText = currentUser.role === 'admin' ? 'Administrador' : 'Cajero';
+        
+        userContainer.innerHTML = `
+            <div style="background: #f39c1222; padding: 6px 16px; border-radius: 40px; display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.1rem;">${roleEmoji}</span>
+                <span style="color: #FFB347; font-weight: 500;">${escapeHtml(currentUser.name)}</span>
+                <span style="color: #888; font-size: 0.75rem;">|</span>
+                <span style="color: #ccc; font-size: 0.8rem;">${roleText}</span>
+            </div>
+        `;
+    }
+
+    function addLogoutButton() {
+        let logoutContainer = document.querySelector('.logout-container');
+        
+        if (!logoutContainer) {
+            logoutContainer = document.createElement('div');
+            logoutContainer.className = 'logout-container';
+            
+            const headerStats = document.querySelector('.header-stats-mini');
+            const header = document.querySelector('.bdf-header');
+            if (header && headerStats) {
+                header.insertBefore(logoutContainer, headerStats);
+            }
+        }
+        
+        logoutContainer.innerHTML = `
+            <div style="background: #c0392b33; padding: 6px 16px; border-radius: 40px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px;" 
+                 onmouseenter="this.style.background='#c0392b55'" 
+                 onmouseleave="this.style.background='#c0392b33'"
+                 onclick="logout()">
+                <span>🚪</span>
+                <span style="color: #ffb4a2; font-size: 0.8rem;">Cerrar Sesión</span>
+            </div>
+        `;
+    }
+
+    async function logout() {
+        await fetch('/api/logout', { method: 'POST', credentials: 'include' });
+        window.location.href = '/login';
+    }
+
+    // ======================= DASHBOARD =======================
+    async function loadDashboard() {
+        try {
+            const res = await fetch(`${API_URL}/dashboard`, { credentials: 'include' });
+            if (!res.ok) throw new Error('Dashboard API error');
+            const data = await res.json();
+            document.getElementById('totalProducts').innerText = data.totalProducts ?? 0;
+            document.getElementById('lowStock').innerText = data.lowStock ?? 0;
+            document.getElementById('expiredCount').innerText = data.expiredCount ?? 0;
+            document.getElementById('inventoryValue').innerText = `$${data.inventoryValue ?? 0}`;
+            
+            const lowRes = await fetch(`${API_URL}/products/low-stock`, { credentials: 'include' });
+            if (lowRes.ok) {
+                const lowProds = await lowRes.json();
+                displayLowStockTable(lowProds);
+            }
+        } catch(e) {
+            console.error('Dashboard error:', e);
+            document.getElementById('totalProducts').innerText = '?';
+        }
+    }
+
+    function displayLowStockTable(products) {
+        if(!products || products.length === 0) {
+            document.getElementById('lowStockTable').innerHTML = '<div style="background:#1a1d26; padding:20px; border-radius:20px; color:#aaa;">✅ Sin productos con stock bajo</div>';
+            return;
+        }
+        let html = `<div class="dark-table-wrapper"><table><thead><tr><th>ID</th><th>Producto</th><th>Código</th><th>Stock</th><th>Acción</th></tr></thead><tbody>`;
+        products.forEach(p => {
+            html += `<tr><td>${p.ID_Producto}</td><td>${escapeHtml(p.Nombre_del_producto)}</td><td>${p.Codigo_de_Barras || '-'}</td><td style="color:#f39c12; font-weight:bold;">${p.Cantidad_Disponible}</td><td><button onclick="openMovementModal(${p.ID_Producto})">➕ Agregar</button></td></tr>`;
+        });
+        html += `</tbody></table></div>`;
+        document.getElementById('lowStockTable').innerHTML = html;
+    }
+
+    // ======================= PRODUCTOS =======================
+    async function loadProducts(search = '') {
+        try {
+            let url = `${API_URL}/products`;
+            if (search) url = `${API_URL}/products/search?q=${encodeURIComponent(search)}`;
+            const res = await fetch(url, { credentials: 'include' });
+            if (!res.ok) throw new Error('Error fetching products');
+            const data = await res.json();
+            displayProductsTable(data);
+        } catch(e) {
+            document.getElementById('productsTable').innerHTML = '<div style="padding:30px; text-align:center; color:#aaa;">⚠️ Error al conectar con la base de datos</div>';
+        }
+    }
+
+    function displayProductsTable(products) {
+        if(!products || !products.length) {
+            document.getElementById('productsTable').innerHTML = '<div style="padding:30px; text-align:center; color:#aaa;">📭 No hay productos registrados</div>';
+            return;
+        }
+        let html = `<div class="dark-table-wrapper"><table><thead><tr><th>ID</th><th>Código</th><th>Nombre</th><th>P.Compra</th><th>P.Venta</th><th>Stock</th><th>Acciones</th></tr></thead><tbody>`;
+        products.forEach(p => {
+            html += `<tr>
+                        <td>${p.ID_Producto}</td>
+                        <td>${p.Codigo_de_Barras || '-'}</td>
+                        <td>${escapeHtml(p.Nombre_del_producto)}</td>
+                        <td>$${p.Precio_de_Compra}</td>
+                        <td>$${p.Precio_de_Venta}</td>
+                        <td>${p.Cantidad_Disponible}</td>
+                        <td><button onclick="editProduct(${p.ID_Producto})">✏️ Editar</button> <button class="danger" onclick="deleteProduct(${p.ID_Producto})">🗑️ Eliminar</button></td>
+                    </tr>`;
+        });
+        html += `</tbody></table></div>`;
+        document.getElementById('productsTable').innerHTML = html;
+    }
+
+    async function editProduct(id) {
+        try {
+            const res = await fetch(`${API_URL}/products/${id}`, { credentials: 'include' });
+            if (!res.ok) throw new Error('Producto no encontrado');
+            const prod = await res.json();
+            currentEditId = id;
+            await openProductModalWithData(prod);
+        } catch(e) {
+            showAlert('Error cargando producto', 'error');
+        }
+    }
+
+    async function openProductModalWithData(product) {
+    // Mostrar modal de carga
+    const loadingHtml = `<div style="text-align: center; padding: 20px;">Cargando datos...</div>`;
+    openModal('✏️ Editar Producto', loadingHtml);
+    
+    // Cargar selects
+    await loadSelectsForModal();
+    
+    const formHtml = `
+        <form id="productForm">
+            <div class="form-group">
+                <label>📦 Código de Barras</label>
+                <input type="text" id="codigo_barras" value="${product.Codigo_de_Barras || ''}">
+            </div>
+            <div class="form-group">
+                <label>📝 Nombre del Producto *</label>
+                <input type="text" id="nombre" required value="${escapeHtml(product.Nombre_del_producto)}">
+            </div>
+            <div class="form-group">
+                <label>🏷️ Categoría</label>
+                <select id="categoria_id">
+                    <option value="">-- Seleccionar categoría --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>🚚 Proveedor</label>
+                <select id="proveedor_id">
+                    <option value="">-- Seleccionar proveedor --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>💰 Precio de Compra</label>
+                <input type="number" step="0.01" id="precio_compra" value="${product.Precio_de_Compra}">
+            </div>
+            <div class="form-group">
+                <label>💵 Precio de Venta</label>
+                <input type="number" step="0.01" id="precio_venta" value="${product.Precio_de_Venta}">
+            </div>
+            <div class="form-group">
+                <label>📊 Cantidad Disponible</label>
+                <input type="number" id="cantidad" value="${product.Cantidad_Disponible}">
+            </div>
+            <div class="form-group">
+                <label>👤 ID del Empleado</label>
+                <input type="number" id="empleado_id" value="${product.ID_Empleado || currentUser?.id || ''}">
+            </div>
+            <button type="submit">💾 Guardar Cambios</button>
+        </form>`;
+    
+    // Actualizar modal
+    document.getElementById('modalBody').innerHTML = formHtml;
+    
+    // Poblar selects
+    if (window.cachedCategories) {
+        const catSelect = document.getElementById('categoria_id');
+        if (catSelect) {
+            let catOptions = '<option value="">-- Seleccionar categoría --</option>';
+            window.cachedCategories.forEach(c => {
+                const selected = product.ID_Categoria === c.ID_Categoria ? 'selected' : '';
+                catOptions += `<option value="${c.ID_Categoria}" ${selected}>${escapeHtml(c.Nombre)}</option>`;
+            });
+            catSelect.innerHTML = catOptions;
+        }
+    }
+    
+    if (window.cachedSuppliers) {
+        const provSelect = document.getElementById('proveedor_id');
+        if (provSelect) {
+            let provOptions = '<option value="">-- Seleccionar proveedor --</option>';
+            window.cachedSuppliers.forEach(p => {
+                const selected = product.ID_Proveedor === p.ID_Proveedor ? 'selected' : '';
+                provOptions += `<option value="${p.ID_Proveedor}" ${selected}>${escapeHtml(p.Empresa)}</option>`;
+            });
+            provSelect.innerHTML = provOptions;
+        }
+    }
+    
+    // Configurar submit
+    document.getElementById('productForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const data = {
+            codigo_barras: document.getElementById('codigo_barras').value,
+            nombre: document.getElementById('nombre').value,
+            categoria_id: document.getElementById('categoria_id').value || null,
+            proveedor_id: document.getElementById('proveedor_id').value || null,
+            precio_compra: parseFloat(document.getElementById('precio_compra').value) || 0,
+            precio_venta: parseFloat(document.getElementById('precio_venta').value) || 0,
+            cantidad: parseInt(document.getElementById('cantidad').value) || 0,
+            empleado_id: document.getElementById('empleado_id').value || currentUser?.id
+        };
+        
+        const response = await fetch(`${API_URL}/products/${currentEditId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify(data)
+        });
+        
+        if (response.ok) {
+            showAlert('Producto actualizado', 'success');
+            closeModal();
+            loadProducts();
+            loadDashboard();
+        } else {
+            showAlert('Error al actualizar', 'error');
+        }
+    };
+}
+
+
+    window.openProductModal = async function() {
+    currentEditId = null;
+    
+    // Primero muestra el modal con un mensaje de carga
+    const loadingHtml = `
+        <div style="text-align: center; padding: 20px;">
+            <div>Cargando categorías y proveedores...</div>
+        </div>
+    `;
+    openModal('Nuevo Producto', loadingHtml);
+    
+    // Cargar los selects
+    await loadSelectsForModal();
+    
+    // Una vez cargados, mostrar el formulario completo
+    const formHtml = `
+        <form id="productForm">
+            <div class="form-group">
+                <label>📦 Código de Barras</label>
+                <input type="text" id="codigo_barras" placeholder="Opcional">
+            </div>
+            <div class="form-group">
+                <label>📝 Nombre del Producto *</label>
+                <input type="text" id="nombre" required placeholder="Ej: Leche Entera">
+            </div>
+            <div class="form-group">
+                <label>🏷️ Categoría</label>
+                <select id="categoria_id">
+                    <option value="">-- Seleccionar categoría --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>🚚 Proveedor</label>
+                <select id="proveedor_id">
+                    <option value="">-- Seleccionar proveedor --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>💰 Precio de Compra</label>
+                <input type="number" step="0.01" id="precio_compra" value="0">
+            </div>
+            <div class="form-group">
+                <label>💵 Precio de Venta</label>
+                <input type="number" step="0.01" id="precio_venta" value="0">
+            </div>
+            <div class="form-group">
+                <label>📊 Cantidad Disponible</label>
+                <input type="number" id="cantidad" value="0">
+            </div>
+            <div class="form-group">
+                <label>👤 ID del Empleado (opcional)</label>
+                <input type="number" id="empleado_id" value="${currentUser?.id || ''}">
+            </div>
+            <button type="submit">➕ Agregar Producto</button>
+        </form>
+    `;
+    
+    // Actualizar el contenido del modal
+    document.getElementById('modalBody').innerHTML = formHtml;
+    
+    // Poblar los selects con los datos ya cargados
+    if (window.cachedCategories) {
+        const catSelect = document.getElementById('categoria_id');
+        if (catSelect) {
+            let catOptions = '<option value="">-- Seleccionar categoría --</option>';
+            window.cachedCategories.forEach(c => {
+                catOptions += `<option value="${c.ID_Categoria}">${escapeHtml(c.Nombre)}</option>`;
+            });
+            catSelect.innerHTML = catOptions;
+        }
+    }
+    
+    if (window.cachedSuppliers) {
+        const provSelect = document.getElementById('proveedor_id');
+        if (provSelect) {
+            let provOptions = '<option value="">-- Seleccionar proveedor --</option>';
+            window.cachedSuppliers.forEach(p => {
+                provOptions += `<option value="${p.ID_Proveedor}">${escapeHtml(p.Empresa)}</option>`;
+            });
+            provSelect.innerHTML = provOptions;
+        }
+    }
+    
+    // Configurar el submit del formulario
+    document.getElementById('productForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const data = {
+            codigo_barras: document.getElementById('codigo_barras').value,
+            nombre: document.getElementById('nombre').value,
+            categoria_id: document.getElementById('categoria_id').value || null,
+            proveedor_id: document.getElementById('proveedor_id').value || null,
+            precio_compra: parseFloat(document.getElementById('precio_compra').value) || 0,
+            precio_venta: parseFloat(document.getElementById('precio_venta').value) || 0,
+            cantidad: parseInt(document.getElementById('cantidad').value) || 0,
+            empleado_id: document.getElementById('empleado_id').value || currentUser?.id
+        };
+        
+        if (!data.nombre) {
+            showAlert('El nombre del producto es requerido', 'error');
+            return;
+        }
+        
+        try {
+            const resp = await fetch(`${API_URL}/products`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(data)
+            });
+            
+            const result = await resp.json();
+            
+            if (resp.ok && result.success) {
+                showAlert('Producto creado exitosamente', 'success');
+                closeModal();
+                loadProducts();
+                loadDashboard();
+            } else {
+                showAlert(result.error || 'Error al crear producto', 'error');
+            }
+        } catch (error) {
+            showAlert('Error de conexión', 'error');
+        }
+    };
+};
+
+    async function loadSelectsForModal() {
+    try {
+        // Cachear categorías y proveedores para reutilizarlos
+        if (!window.cachedCategories) {
+            const catRes = await fetch(`${API_URL}/categories`, { credentials: 'include' });
+            if (catRes.ok) {
+                window.cachedCategories = await catRes.json();
+                console.log('Categorías cargadas:', window.cachedCategories.length);
+            }
+        }
+        
+        if (!window.cachedSuppliers) {
+            const provRes = await fetch(`${API_URL}/suppliers`, { credentials: 'include' });
+            if (provRes.ok) {
+                window.cachedSuppliers = await provRes.json();
+                console.log('Proveedores cargados:', window.cachedSuppliers.length);
+            }
+        }
+    } catch(e) { 
+        console.warn('Error cargando selects:', e); 
+    }
+}
+
+    async function refreshSelectsCache() {
+    window.cachedCategories = null;
+    window.cachedSuppliers = null;
+    await loadSelectsForModal();
+}
+    async function populateSelectsValues(catId, provId) {
+        if(catId && document.getElementById('categoria_id')) document.getElementById('categoria_id').value = catId;
+        if(provId && document.getElementById('proveedor_id')) document.getElementById('proveedor_id').value = provId;
+    }
+
+    window.deleteProduct = async function(id) {
+        if(!confirm('¿Eliminar permanentemente este producto?')) return;
+        const response = await fetch(`${API_URL}/products/${id}`, { 
+            method: 'DELETE',
+            credentials: 'include'
+        });
+        if(response.ok) {
+            showAlert('Producto eliminado');
+            loadProducts();
+            loadDashboard();
+        }
+    };
+
+    window.searchProducts = function() { loadProducts(document.getElementById('productSearch').value); };
+
+    // ======================= MOVIMIENTOS =======================
+    async function loadMovements() {
+        try {
+            const res = await fetch(`${API_URL}/movements`, { credentials: 'include' });
+            if(!res.ok) throw new Error();
+            const data = await res.json();
+            if(!data.length) { document.getElementById('movementsTable').innerHTML = '<div>No hay movimientos registrados</div>'; return; }
+            let html = `<div class="dark-table-wrapper"><table><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Motivo</th></tr></thead><tbody>`;
+            data.forEach(m => { html += `<tr><td>${new Date(m.Fecha).toLocaleDateString()}</td><td>${m.NombreProducto || m.ID_Producto}</td><td>${m.Tipo}</td><td>${m.Cantidad}</td><td>${m.Motivo || '-'}</td></tr>`; });
+            html += `</tbody></table></div>`;
+            document.getElementById('movementsTable').innerHTML = html;
+        } catch(e) { document.getElementById('movementsTable').innerHTML = '<div>Error cargando movimientos</div>'; }
+    }
+
+    // ======================= EXPIRADOS =======================
+    async function loadExpired() {
+        try {
+            const res = await fetch(`${API_URL}/expired`, { credentials: 'include' });
+            if(!res.ok) throw new Error();
+            const data = await res.json();
+            let html = `<div class="dark-table-wrapper"><table><thead><tr><th>Producto</th><th>Fecha Caducidad</th><th>Cantidad</th></tr></thead><tbody>`;
+            data.forEach(ex => { html += `<tr><td>${ex.Nombre_del_producto || ex.ID_Producto}</td><td>${ex.Fecha_Caducidad || '-'}</td><td>${ex.Cantidad || '-'}</td></tr>`; });
+            html += `</tbody></table></div>`;
+            document.getElementById('expiredTable').innerHTML = html;
+        } catch(e) { document.getElementById('expiredTable').innerHTML = '<div>Error cargando expirados</div>'; }
+    }
+
+    // ======================= CATEGORÍAS =======================
+    async function loadCategories() {
+        try {
+            const res = await fetch(`${API_URL}/categories`, { credentials: 'include' });
+            if(!res.ok) throw new Error();
+            const data = await res.json();
+            if(!data.length) { document.getElementById('categoriesTable').innerHTML = '<div>Sin categorías</div>'; return; }
+            let html = `<div class="dark-table-wrapper"><table><thead><tr><th>ID</th><th>Nombre</th><th>Acciones</th></tr></thead><tbody>`;
+            data.forEach(c => { 
+                html += `<tr><td>${c.ID_Categoria}</td><td>${escapeHtml(c.Nombre)}</td><td>${currentUser?.role === 'admin' ? `<button class="danger" onclick="deleteCategory(${c.ID_Categoria})">🗑️</button>` : '🔒'}</td></tr>`; 
+            });
+            html += `</tbody></table></div>`;
+            document.getElementById('categoriesTable').innerHTML = html;
+        } catch(e) { document.getElementById('categoriesTable').innerHTML = '<div>Error</div>'; }
+    }
+
+    window.openCategoryModal = () => {
+    if (currentUser?.role !== 'admin') {
+        showAlert('Solo administradores pueden crear categorías', 'error');
+        return;
+    }
+    
+    const formHtml = `
+        <form id="categoryForm">
+            <div class="form-group">
+                <label>📝 Nombre de la Categoría *</label>
+                <input type="text" id="categoryName" required placeholder="Ej: Electrónica, Ropa, Alimentos">
+            </div>
+            <button type="submit">➕ Crear Categoría</button>
+        </form>
+    `;
+    
+    openModal('Nueva Categoría', formHtml);
+    
+    document.getElementById('categoryForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('categoryName').value.trim();
+        
+        if (!name) {
+            showAlert('El nombre de la categoría es requerido', 'error');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`${API_URL}/categories`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ nombre: name })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok && data.success) {
+                showAlert(`✓ Categoría "${name}" creada exitosamente`, 'success');
+                closeModal();
+                await refreshSelectsCache(); // Refrescar caché
+                loadCategories();
+                // Si el modal de productos está abierto, actualizar sus selects
+                if (document.getElementById('categoria_id')) {
+                    await loadSelectsForModal();
+                    const catSelect = document.getElementById('categoria_id');
+                    if (catSelect && window.cachedCategories) {
+                        let catOptions = '<option value="">-- Seleccionar categoría --</option>';
+                        window.cachedCategories.forEach(c => {
+                            catOptions += `<option value="${c.ID_Categoria}">${escapeHtml(c.Nombre)}</option>`;
+                        });
+                        catSelect.innerHTML = catOptions;
+                    }
+                }
+            } else {
+                showAlert(data.error || 'Error al crear categoría', 'error');
+            }
+        } catch (error) {
+            showAlert('Error de conexión', 'error');
+        }
+    };
+};
+
+    window.deleteCategory = async (id) => {
+        if (currentUser?.role !== 'admin') {
+            showAlert('Solo administradores pueden eliminar categorías', 'error');
+            return;
+        }
+        if(confirm('¿Eliminar categoría?')) {
+            await fetch(`${API_URL}/categories/${id}`, { method: 'DELETE', credentials: 'include' });
+            loadCategories();
+        }
+    };
+
+    // ======================= PROVEEDORES =======================
+    async function loadSuppliers() {
+        try {
+            const res = await fetch(`${API_URL}/suppliers`, { credentials: 'include' });
+            if(!res.ok) throw new Error();
+            const data = await res.json();
+            let html = `<div class="dark-table-wrapper"><table><thead><tr><th>ID</th><th>Empresa</th><th>Teléfono</th><th>Dirección</th></tr></thead><tbody>`;
+            data.forEach(s => { html += `<tr><td>${s.ID_Proveedor}</td><td>${escapeHtml(s.Empresa)}</td><td>${s.Telefono || '-'}</td><td>${s.Direccion || '-'}</td></tr>`; });
+            html += `</tbody></table></div>`;
+            document.getElementById('suppliersTable').innerHTML = html;
+        } catch(e) { document.getElementById('suppliersTable').innerHTML = '<div>Error</div>'; }
+    }
+
+    window.openSupplierModal = () => {
+    if (currentUser?.role !== 'admin') {
+        showAlert('Solo administradores pueden crear proveedores', 'error');
+        return;
+    }
+    
+    const formHtml = `
+        <form id="supplierForm">
+            <div class="form-group">
+                <label>🏢 Nombre de la Empresa *</label>
+                <input type="text" id="supplierName" required placeholder="Ej: Distribuidora ABC">
+            </div>
+            <div class="form-group">
+                <label>📞 Teléfono</label>
+                <input type="tel" id="supplierPhone" placeholder="Opcional">
+            </div>
+            <div class="form-group">
+                <label>📍 Dirección</label>
+                <textarea id="supplierAddress" rows="2" placeholder="Opcional"></textarea>
+            </div>
+            <div class="form-group">
+                <label>📧 Correo Electrónico</label>
+                <input type="email" id="supplierEmail" placeholder="Opcional">
+            </div>
+            <button type="submit">➕ Crear Proveedor</button>
+        </form>
+    `;
+    
+    openModal('Nuevo Proveedor', formHtml);
+    
+    document.getElementById('supplierForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const empresa = document.getElementById('supplierName').value.trim();
+        const telefono = document.getElementById('supplierPhone').value;
+        const direccion = document.getElementById('supplierAddress').value;
+        const correo = document.getElementById('supplierEmail').value;
+        
+        if (!empresa) {
+            showAlert('El nombre de la empresa es requerido', 'error');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`${API_URL}/suppliers`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ 
+                    empresa: empresa, 
+                    telefono: telefono, 
+                    direccion: direccion, 
+                    correo: correo 
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok && data.success) {
+                showAlert(`✓ Proveedor "${empresa}" creado exitosamente`, 'success');
+                closeModal();
+                await refreshSelectsCache(); // Refrescar caché
+                loadSuppliers();
+                // Si el modal de productos está abierto, actualizar sus selects
+                if (document.getElementById('proveedor_id')) {
+                    await loadSelectsForModal();
+                    const provSelect = document.getElementById('proveedor_id');
+                    if (provSelect && window.cachedSuppliers) {
+                        let provOptions = '<option value="">-- Seleccionar proveedor --</option>';
+                        window.cachedSuppliers.forEach(p => {
+                            provOptions += `<option value="${p.ID_Proveedor}">${escapeHtml(p.Empresa)}</option>`;
+                        });
+                        provSelect.innerHTML = provOptions;
+                    }
+                }
+            } else {
+                showAlert(data.error || 'Error al crear proveedor', 'error');
+            }
+        } catch (error) {
+            showAlert('Error de conexión', 'error');
+        }
+    };
+};
+// ======================= EMPLEADOS (solo admin con gestión de roles) =======================
+async function loadEmployees() {
+    if (currentUser?.role !== 'admin') {
+        document.getElementById('employeesTable').innerHTML = '<div style="padding:20px;">🔒 Acceso restringido solo para administradores</div>';
+        return;
+    }
+    try {
+        const res = await fetch(`${API_URL}/employees`, { credentials: 'include' });
+        if(!res.ok) throw new Error();
+        const data = await res.json();
+        
+        if(!data.length) {
+            document.getElementById('employeesTable').innerHTML = '<div>No hay empleados registrados</div>';
+            return;
+        }
+        
+        let html = `<div class="dark-table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Puesto</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+        
+        data.forEach(e => { 
+            const isCurrentUser = e.ID_Empleado === currentUser.id;
+            const isAdmin = e.Puesto === 'Administrador';
+            
+            html += `<tr>
+                <td>${e.ID_Empleado}</td>
+                <td>${escapeHtml(e.Nombre)}${isCurrentUser ? ' <span style="color:#f39c12;">(Tú)</span>' : ''}</td>
+                <td>${isAdmin ? '👑 Administrador' : '🛒 Cajero'}</td>
+                <td>${e.Telefono || '-'}</td>
+                <td>${e.Correo || '-'}</td>
+                <td>`;
+            
+            // Mostrar botones según el caso
+            if (!isCurrentUser) {
+                if (isAdmin) {
+                    html += `<button class="danger" onclick="demoteToCajero(${e.ID_Empleado}, '${escapeHtml(e.Nombre)}')" style="background:#c0392b;">⬇️ Degradar a Cajero</button>`;
+                } else {
+                    html += `<button onclick="promoteToAdmin(${e.ID_Empleado}, '${escapeHtml(e.Nombre)}')">👑 Ascender a Admin</button>`;
+                }
+            } else {
+                html += `<span style="color:#888;">🔒 No puedes modificarte</span>`;
+            }
+            
+            html += `</td></tr>`;
+        });
+        
+        html += `</tbody></table></div>
+            <div style="margin-top: 20px; padding: 16px; background: #1a1d26; border-radius: 16px;">
+                <h4 style="color: #f39c12; margin-bottom: 8px;">📋 Notas:</h4>
+                <ul style="color: #aaa; font-size: 0.85rem; margin-left: 20px;">
+                    <li>El primer usuario registrado automáticamente es Administrador</li>
+                    <li>Solo los Administradores pueden registrar nuevos empleados</li>
+                    <li>Los Administradores pueden ascender Cajeros y degradar Administradores (excepto el último)</li>
+                    <li>No puedes modificar tu propio rol por seguridad</li>
+                </ul>
+            </div>`;
+        
+        document.getElementById('employeesTable').innerHTML = html;
+    } catch(e) { 
+        document.getElementById('employeesTable').innerHTML = '<div>Error cargando empleados</div>';
+    }
+}
+
+// Función para ascender a administrador
+window.promoteToAdmin = async (employeeId, employeeName) => {
+    if (currentUser?.role !== 'admin') {
+        showAlert('Solo administradores pueden realizar esta acción', 'error');
+        return;
+    }
+    
+    if (confirm(`¿Ascender a "${employeeName}" a Administrador?\n\nEste usuario podrá registrar nuevos empleados y gestionar roles.`)) {
+        try {
+            const response = await fetch(`${API_URL}/employees/${employeeId}/promote`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include'
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok && data.success) {
+                showAlert(`✓ ${employeeName} ahora es Administrador`, 'success');
+                loadEmployees(); // Recargar la tabla
+            } else {
+                showAlert(data.error || 'Error al ascender empleado', 'error');
+            }
+        } catch (error) {
+            showAlert('Error de conexión', 'error');
+        }
+    }
+};
+
+// Función para degradar a cajero
+window.demoteToCajero = async (employeeId, employeeName) => {
+    if (currentUser?.role !== 'admin') {
+        showAlert('Solo administradores pueden realizar esta acción', 'error');
+        return;
+    }
+    
+    if (confirm(`¿Degradar a "${employeeName}" a Cajero?\n\nEste usuario perderá privilegios de administrador.`)) {
+        try {
+            const response = await fetch(`${API_URL}/employees/${employeeId}/demote`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include'
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok && data.success) {
+                showAlert(`✓ ${employeeName} ahora es Cajero`, 'success');
+                loadEmployees(); // Recargar la tabla
+            } else {
+                showAlert(data.error || 'Error al cambiar puesto', 'error');
+            }
+        } catch (error) {
+            showAlert('Error de conexión', 'error');
+        }
+    }
+};
+
+// Modificar openEmployeeModal para reflejar la nueva política
+// Mejorar openEmployeeModal
+window.openEmployeeModal = () => {
+    if (currentUser?.role !== 'admin') {
+        showAlert('Solo administradores pueden registrar nuevos empleados', 'error');
+        return;
+    }
+    
+    const formHtml = `
+        <form id="newEmployeeForm">
+            <div class="form-group">
+                <label>👤 Nombre de Usuario *</label>
+                <input type="text" id="empUsername" required placeholder="Nombre completo">
+            </div>
+            <div class="form-group">
+                <label>🔒 Contraseña *</label>
+                <input type="password" id="empPassword" required placeholder="Mínimo 4 caracteres">
+            </div>
+            <div class="form-group">
+                <label>🔒 Confirmar Contraseña *</label>
+                <input type="password" id="empConfirmPassword" required>
+            </div>
+            <div class="form-group">
+                <label>💼 Puesto *</label>
+                <select id="empPuesto" required>
+                    <option value="Cajero">Cajero</option>
+                    <option value="Administrador">Administrador</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>📱 Teléfono</label>
+                <input type="tel" id="empTelefono" placeholder="Opcional">
+            </div>
+            <div class="form-group">
+                <label>📧 Correo Electrónico</label>
+                <input type="email" id="empCorreo" placeholder="Opcional">
+            </div>
+            <button type="submit">➕ Registrar Empleado</button>
+        </form>
+    `;
+    
+    openModal('Registrar Nuevo Empleado', formHtml);
+    
+    document.getElementById('newEmployeeForm').onsubmit = async (e) => {
+        e.preventDefault();
+        
+        const username = document.getElementById('empUsername').value.trim();
+        const password = document.getElementById('empPassword').value;
+        const confirmPassword = document.getElementById('empConfirmPassword').value;
+        const puesto = document.getElementById('empPuesto').value;
+        const telefono = document.getElementById('empTelefono').value;
+        const correo = document.getElementById('empCorreo').value;
+        
+        if (!username || !password) {
+            showAlert('Usuario y contraseña son requeridos', 'error');
+            return;
+        }
+        
+        if (password.length < 4) {
+            showAlert('La contraseña debe tener al menos 4 caracteres', 'error');
+            return;
+        }
+        
+        if (password !== confirmPassword) {
+            showAlert('Las contraseñas no coinciden', 'error');
+            return;
+        }
+        
+        try {
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ 
+                    username, 
+                    password, 
+                    puesto,
+                    telefono,
+                    correo
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showAlert(`✓ Empleado ${username} registrado como ${puesto}`, 'success');
+                closeModal();
+                loadEmployees();
+            } else {
+                showAlert(data.message || 'Error al registrar empleado', 'error');
+            }
+        } catch (error) {
+            showAlert('Error de conexión', 'error');
+        }
+    };
+};
+
+    // Reemplazar la función openMovementModal existente
+window.openMovementModal = async (prodId = null) => {
+    try {
+        // Cargar productos
+        const productsRes = await fetch(`${API_URL}/movements/product-list`, { credentials: 'include' });
+        if (!productsRes.ok) throw new Error();
+        const products = await productsRes.json();
+        
+        let productOptions = '<option value="">Seleccionar producto</option>';
+        products.forEach(p => {
+            productOptions += `<option value="${p.ID_Producto}" ${prodId == p.ID_Producto ? 'selected' : ''}>${escapeHtml(p.Nombre_del_producto)} (Stock: ${p.Cantidad_Disponible})</option>`;
+        });
+        
+        const formHtml = `
+            <form id="movementForm">
+                <div class="form-group">
+                    <label>Producto *</label>
+                    <select id="movementProductId" required>${productOptions}</select>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Movimiento *</label>
+                    <select id="movementType" required>
+                        <option value="entrada">📥 Entrada (Agregar stock)</option>
+                        <option value="salida">📤 Salida (Quitar stock)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Cantidad *</label>
+                    <input type="number" id="movementQuantity" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Motivo</label>
+                    <textarea id="movementReason" rows="2" placeholder="Opcional: ¿Por qué se realiza este movimiento?"></textarea>
+                </div>
+                <button type="submit">Registrar Movimiento</button>
+            </form>
+        `;
+        
+        openModal('Registrar Movimiento de Inventario', formHtml);
+        
+        document.getElementById('movementForm').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                producto_id: document.getElementById('movementProductId').value,
+                tipo: document.getElementById('movementType').value,
+                cantidad: document.getElementById('movementQuantity').value,
+                motivo: document.getElementById('movementReason').value
+            };
+            
+            if (!data.producto_id || !data.cantidad) {
+                showAlert('Selecciona un producto y una cantidad', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/movements`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    showAlert('Movimiento registrado exitosamente', 'success');
+                    closeModal();
+                    loadMovements();
+                    loadDashboard();
+                    if (document.getElementById('products').classList.contains('active')) loadProducts();
+                } else {
+                    showAlert(result.error || 'Error al registrar movimiento', 'error');
+                }
+            } catch (error) {
+                showAlert('Error de conexión', 'error');
+            }
+        };
+    } catch (error) {
+        showAlert('Error cargando productos', 'error');
+    }
+};
+    window.openExpiredModal = async () => {
+    try {
+        const productsRes = await fetch(`${API_URL}/products`, { credentials: 'include' });
+        if (!productsRes.ok) throw new Error();
+        const products = await productsRes.json();
+        
+        let productOptions = '<option value="">Seleccionar producto</option>';
+        products.forEach(p => {
+            if (p.Cantidad_Disponible > 0) {
+                productOptions += `<option value="${p.ID_Producto}" data-stock="${p.Cantidad_Disponible}">${escapeHtml(p.Nombre_del_producto)} (Stock: ${p.Cantidad_Disponible})</option>`;
+            }
+        });
+        
+        const formHtml = `
+            <form id="expiredForm">
+                <div class="form-group">
+                    <label>Producto *</label>
+                    <select id="expiredProductId" required onchange="updateMaxStock()">${productOptions}</select>
+                </div>
+                <div class="form-group">
+                    <label>Cantidad a registrar como expirado *</label>
+                    <input type="number" id="expiredQuantity" min="1" required>
+                    <small id="stockHint" style="color: #aaa;"></small>
+                </div>
+                <div class="form-group">
+                    <label>Fecha de Caducidad *</label>
+                    <input type="date" id="expiredDate" required>
+                </div>
+                <button type="submit">Registrar Producto Expirado</button>
+            </form>
+        `;
+        
+        openModal('Registrar Producto Expirado', formHtml);
+        
+        window.updateMaxStock = () => {
+            const select = document.getElementById('expiredProductId');
+            const selectedOption = select.options[select.selectedIndex];
+            const maxStock = selectedOption ? selectedOption.dataset.stock : 0;
+            const quantityInput = document.getElementById('expiredQuantity');
+            quantityInput.max = maxStock;
+            document.getElementById('stockHint').textContent = maxStock ? `Stock disponible: ${maxStock}` : 'Selecciona un producto';
+        };
+        
+        document.getElementById('expiredForm').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                producto_id: document.getElementById('expiredProductId').value,
+                cantidad: document.getElementById('expiredQuantity').value,
+                fecha_caducidad: document.getElementById('expiredDate').value
+            };
+            
+            if (!data.producto_id || !data.cantidad || !data.fecha_caducidad) {
+                showAlert('Completa todos los campos requeridos', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/expired`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    showAlert('Producto registrado como expirado', 'success');
+                    closeModal();
+                    loadExpired();
+                    loadDashboard();
+                    if (document.getElementById('products').classList.contains('active')) loadProducts();
+                } else {
+                    showAlert(result.error || 'Error al registrar', 'error');
+                }
+            } catch (error) {
+                showAlert('Error de conexión', 'error');
+            }
+        };
+    } catch (error) {
+        showAlert('Error cargando productos', 'error');
+    }
+};
+
+    // ======================= TABS =======================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            const tabId = btn.getAttribute('data-tab');
+            document.getElementById(tabId).classList.add('active');
+            if(tabId === 'dashboard') loadDashboard();
+            else if(tabId === 'products') loadProducts();
+            else if(tabId === 'movements') loadMovements();
+            else if(tabId === 'expired') loadExpired();
+            else if(tabId === 'categories') loadCategories();
+            else if(tabId === 'suppliers') loadSuppliers();
+            else if(tabId === 'employees') loadEmployees();
+        });
+    });
+
+    // ======================= INICIALIZACIÓN =======================
+    (async () => {
+        const isAuthed = await checkSession();
+        if (isAuthed) {
+            await loadDashboard();
+            await loadProducts();
+            await loadMovements();
+            await loadExpired();
+            await loadCategories();
+            await loadSuppliers();
+            if (currentUser.role === 'admin') {
+                await loadEmployees();
+            }
+        }
+    })();
+</script>
+</body>
+</html>

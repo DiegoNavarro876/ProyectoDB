@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BDF MARKET - Inicio de Sesión</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+            background: #0a0c10;
+            background-image: radial-gradient(circle at 25% 0%, #1e1f2a 0%, #030507 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            max-width: 450px;
+            width: 100%;
+            background: #0F1117;
+            border-radius: 32px;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.8), 0 0 0 1px rgba(255, 140, 0, 0.15);
+            overflow: hidden;
+            padding: 40px 32px;
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .circular-logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #f39c12;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #FFB347, #FF8C00);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #2a2e3a;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #ccc;
+            padding: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: #f39c12;
+            border-bottom-color: #f39c12;
+        }
+
+        .tab-btn.disabled {
+            color: #555;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeSlideUp 0.3s ease;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #FFB347;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        input, select {
+            width: 100%;
+            background: #1E2129;
+            border: 1px solid #353b48;
+            padding: 12px 16px;
+            border-radius: 40px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: #f39c12;
+        }
+
+        input:disabled, select:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button {
+            width: 100%;
+            background: #f39c12;
+            border: none;
+            color: #0a0c10;
+            font-weight: 700;
+            padding: 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #e67e22;
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            background: #5a1e1a;
+            color: #ffb4a2;
+            padding: 12px 20px;
+            border-radius: 40px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .success-message {
+            background: #1e4620;
+            color: #b9f6ca;
+            padding: 12px 20px;
+            border-radius: 40px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .info-box {
+            background: #1a1d26;
+            padding: 16px;
+            border-radius: 20px;
+            margin-top: 24px;
+            font-size: 0.8rem;
+            color: #aaa;
+            text-align: center;
+        }
+
+        .info-box strong {
+            color: #f39c12;
+        }
+
+        .switch-text {
+            text-align: center;
+            margin-top: 20px;
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        .switch-text a {
+            color: #f39c12;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .switch-text a:hover {
+            text-decoration: underline;
+        }
+
+        .warning-badge {
+            background: #c0392b33;
+            border: 1px solid #c0392b;
+            border-radius: 40px;
+            padding: 10px 16px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #ffb4a2;
+        }
+
+        .warning-badge a {
+            color: #f39c12;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo-area">
+            <img src="/static/logo.png" alt="Logo BDF Market" class="circular-logo"
+                 onerror="this.src='https://ui-avatars.com/api/?background=F39C12&color=fff&rounded=true&size=80&bold=true&name=BDF'">
+            <h1>BDF MARKET</h1>
+            <div class="subtitle">Sistema de Gestión de Inventario</div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="login">Iniciar Sesión</button>
+            <button class="tab-btn" id="registerTabBtn" data-tab="register">Registrarse</button>
+        </div>
+
+        <!-- Formulario de Login -->
+        <div id="loginTab" class="tab-content active">
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>👤 Nombre de Usuario</label>
+                    <input type="text" id="loginUsername" placeholder="Ingresa tu nombre" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>🔒 Contraseña</label>
+                    <input type="password" id="loginPassword" placeholder="••••••" required>
+                </div>
+                <button type="submit">Iniciar Sesión</button>
+            </form>
+        </div>
+
+        <!-- Formulario de Registro -->
+        <div id="registerTab" class="tab-content">
+            <div id="registerBlockedMessage" class="warning-badge" style="display: none;">
+                ⚠️ Ya existe un administrador en el sistema.<br>
+                Solo los administradores pueden registrar nuevos empleados desde el panel principal.
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>👤 Nombre de Usuario *</label>
+                    <input type="text" id="regUsername" placeholder="Ej: Juan Perez" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>🔒 Contraseña *</label>
+                    <input type="password" id="regPassword" placeholder="Mínimo 4 caracteres" required>
+                </div>
+                <div class="form-group">
+                    <label>🔒 Confirmar Contraseña *</label>
+                    <input type="password" id="regConfirmPassword" placeholder="Repite tu contraseña" required>
+                </div>
+                <div class="form-group">
+                    <label>💼 Puesto *</label>
+                    <select id="regPuesto" required>
+                        <option value="Cajero">Cajero</option>
+                        <option value="Administrador">Administrador</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📱 Teléfono</label>
+                    <input type="tel" id="regTelefono" placeholder="Opcional">
+                </div>
+                <div class="form-group">
+                    <label>📧 Correo Electrónico</label>
+                    <input type="email" id="regCorreo" placeholder="Opcional">
+                </div>
+                <button type="submit" id="registerBtn">Registrarse</button>
+            </form>
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+
+        <div class="info-box" id="infoBox">
+            <strong>📋 Políticas de registro:</strong><br>
+            ✓ El <strong>primer usuario</strong> registrado será <strong>Administrador</strong><br>
+            ✓ Después de tener un Administrador, <strong>solo él/ella</strong> puede registrar nuevos empleados<br>
+            ✓ Los Administradores pueden <strong>ascender Cajeros</strong> a Administradores<br>
+            <br>
+            <strong>🔑 Credenciales de prueba:</strong><br>
+            Admin: usuario "Admin" - contraseña "admin123" (precargado)<br>
+            Cajero: usuario "Cajero1" - contraseña "cajero123" (precargado)
+        </div>
+    </div>
+
+    <script>
+        // Variables de estado
+        let hasAdmin = false;
+
+        // Cambiar entre tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Si la pestaña está deshabilitada, no hacer nada
+                if (btn.classList.contains('disabled')) return;
+                
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                
+                btn.classList.add('active');
+                const tabId = btn.getAttribute('data-tab');
+                document.getElementById(tabId + 'Tab').classList.add('active');
+                
+                // Limpiar mensajes
+                document.getElementById('errorMessage').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'none';
+            });
+        });
+
+        // Verificar si ya existe un administrador
+        async function checkAdminExists() {
+            try {
+                const response = await fetch('/api/check-admin', {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                hasAdmin = data.hasAdmin;
+                
+                const registerTabBtn = document.getElementById('registerTabBtn');
+                const registerForm = document.getElementById('registerForm');
+                const registerBtn = document.getElementById('registerBtn');
+                const registerBlockedMessage = document.getElementById('registerBlockedMessage');
+                const regInputs = registerForm.querySelectorAll('input, select');
+                const infoBox = document.getElementById('infoBox');
+                
+                if (hasAdmin) {
+                    // Deshabilitar pestaña de registro
+                    registerTabBtn.classList.add('disabled');
+                    registerTabBtn.title = "Registro deshabilitado - Ya existe un administrador";
+                    
+                    // Deshabilitar todos los campos del formulario de registro
+                    regInputs.forEach(input => {
+                        input.disabled = true;
+                    });
+                    if (registerBtn) registerBtn.disabled = true;
+                    
+                    // Mostrar mensaje de bloqueo
+                    registerBlockedMessage.style.display = 'block';
+                    
+                    // Actualizar info box
+                    infoBox.innerHTML = `
+                        <strong>📋 Estado del sistema:</strong><br>
+                        ✓ Ya existe un <strong>Administrador</strong> registrado<br>
+                        ✓ Los nuevos empleados deben ser registrados por un Administrador<br>
+                        ✓ Inicia sesión con tu cuenta de Administrador para gestionar empleados<br>
+                        <br>
+                        <strong>🔑 Credenciales de prueba:</strong><br>
+                        Admin: usuario "Admin" - contraseña "admin123"<br>
+                        Cajero: usuario "Cajero1" - contraseña "cajero123"
+                    `;
+                } else {
+                    // Asegurar que la pestaña de registro esté habilitada
+                    registerTabBtn.classList.remove('disabled');
+                    registerTabBtn.title = "";
+                    
+                    // Habilitar campos del formulario
+                    regInputs.forEach(input => {
+                        input.disabled = false;
+                    });
+                    if (registerBtn) registerBtn.disabled = false;
+                    
+                    registerBlockedMessage.style.display = 'none';
+                    
+                    // Mantener info box original pero destacar que es el primer registro
+                    infoBox.innerHTML = `
+                        <strong>📋 Primer registro - Serás Administrador:</strong><br>
+                        ✓ Como <strong>primer usuario</strong>, automáticamente serás <strong>Administrador</strong><br>
+                        ✓ Podrás gestionar productos, movimientos y registrar empleados<br>
+                        ✓ Los siguientes empleados solo podrán ser registrados por un Administrador<br>
+                        <br>
+                        <strong>🔑 Credenciales de prueba:</strong><br>
+                        Admin: usuario "Admin" - contraseña "admin123" (precargado)<br>
+                        Cajero: usuario "Cajero1" - contraseña "cajero123" (precargado)
+                    `;
+                }
+            } catch (error) {
+                console.error('Error verificando administrador:', error);
+                // En caso de error, asumir que no hay admin para no bloquear
+                hasAdmin = false;
+            }
+        }
+
+        // Elementos del DOM
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const errorDiv = document.getElementById('errorMessage');
+        const successDiv = document.getElementById('successMessage');
+
+        // Login
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.location.href = '/';
+                } else {
+                    errorDiv.textContent = data.message || 'Credenciales incorrectas';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                errorDiv.textContent = 'Error de conexión con el servidor';
+                errorDiv.style.display = 'block';
+            }
+        });
+
+        // Registro - con validación adicional
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Verificar nuevamente si existe admin antes de registrar
+            const adminCheck = await fetch('/api/check-admin');
+            const adminData = await adminCheck.json();
+            
+            if (adminData.hasAdmin) {
+                // Verificar si el usuario actual está autenticado y es admin
+                try {
+                    const meResponse = await fetch('/api/me', { credentials: 'include' });
+                    if (meResponse.ok) {
+                        const userData = await meResponse.json();
+                        if (userData.role !== 'admin') {
+                            errorDiv.textContent = 'Solo los administradores pueden registrar nuevos empleados. Inicia sesión como administrador.';
+                            errorDiv.style.display = 'block';
+                            return;
+                        }
+                    } else {
+                        errorDiv.textContent = 'Ya existe un administrador. Solo los administradores pueden registrar nuevos empleados.';
+                        errorDiv.style.display = 'block';
+                        return;
+                    }
+                } catch (err) {
+                    errorDiv.textContent = 'Ya existe un administrador. Inicia sesión como administrador para registrar empleados.';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+            }
+            
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const puesto = document.getElementById('regPuesto').value;
+            const telefono = document.getElementById('regTelefono').value;
+            const correo = document.getElementById('regCorreo').value;
+
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            // Validaciones
+            if (!username || !password) {
+                errorDiv.textContent = 'Usuario y contraseña son requeridos';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (password.length < 4) {
+                errorDiv.textContent = 'La contraseña debe tener al menos 4 caracteres';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Las contraseñas no coinciden';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ 
+                        username, 
+                        password, 
+                        puesto,
+                        telefono,
+                        correo
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    successDiv.textContent = data.message;
+                    successDiv.style.display = 'block';
+                    
+                    // Limpiar formulario
+                    registerForm.reset();
+                    
+                    // Si fue el primer usuario (admin), cambiar a la pestaña de login
+                    if (data.is_admin) {
+                        successDiv.textContent += ' - Por favor inicia sesión';
+                        setTimeout(() => {
+                            document.querySelector('[data-tab="login"]').click();
+                            document.getElementById('loginUsername').value = username;
+                        }, 2000);
+                    } else {
+                        // Si ya hay admin, mostrar mensaje y recargar estado
+                        setTimeout(() => {
+                            successDiv.style.display = 'none';
+                        }, 3000);
+                    }
+                    
+                    // Recargar el estado de admin después del registro
+                    await checkAdminExists();
+                } else {
+                    errorDiv.textContent = data.message || 'Error al registrar usuario';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                errorDiv.textContent = 'Error de conexión con el servidor';
+                errorDiv.style.display = 'block';
+            }
+        });
+
+        // Verificar estado al cargar la página
+        checkAdminExists();
+    </script>
+</body>
+</html>
