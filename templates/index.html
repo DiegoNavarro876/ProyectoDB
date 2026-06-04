@@ -950,98 +950,119 @@
 
     // ======================= PROVEEDORES =======================
     async function loadSuppliers() {
-        try {
-            const res = await fetch(`${API_URL}/suppliers`, { credentials: 'include' });
-            if(!res.ok) throw new Error();
-            const data = await res.json();
-            let html = `<div class="dark-table-wrapper"><table><thead><tr><th>ID</th><th>Empresa</th><th>Teléfono</th><th>Dirección</th></tr></thead><tbody>`;
-            data.forEach(s => { html += `<tr><td>${s.ID_Proveedor}</td><td>${escapeHtml(s.Empresa)}</td><td>${s.Telefono || '-'}</td><td>${s.Direccion || '-'}</td></tr>`; });
-            html += `</tbody></table></div>`;
-            document.getElementById('suppliersTable').innerHTML = html;
-        } catch(e) { document.getElementById('suppliersTable').innerHTML = '<div>Error</div>'; }
+    try {
+        const res = await fetch(`${API_URL}/suppliers`, { credentials: 'include' });
+        if(!res.ok) throw new Error();
+        const data = await res.json();
+        
+        if(!data.length) { 
+            document.getElementById('suppliersTable').innerHTML = '<div>No hay proveedores registrados</div>'; 
+            return; 
+        }
+        
+        let html = `<div class="dark-table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Empresa</th>
+                        <th>Teléfono</th>
+                        <th>Dirección</th>
+                        <th>Correo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+        
+        data.forEach(s => { 
+            html += `<tr>
+                <td>${s.ID_Proveedor}</td>
+                <td>${escapeHtml(s.Empresa)}</td>
+                <td>${s.Telefono || '-'}</td>
+                <td>${s.Direccion || '-'}</td>
+                <td>${s.Correo || '-'}</td>
+                <td>
+                    ${currentUser?.role === 'admin' ? 
+                        `<button onclick="editSupplier(${s.ID_Proveedor})" style="background:#2c2f3a; color:#f39c12; margin-right:8px;">✏️ Editar</button>
+                         <button class="danger" onclick="deleteSupplier(${s.ID_Proveedor})">🗑️ Eliminar</button>` : 
+                        '🔒'}
+                 </td>
+             </tr>`; 
+        });
+        
+        html += `</tbody>
+            </table>
+        </div>`;
+        
+        document.getElementById('suppliersTable').innerHTML = html;
+    } catch(e) { 
+        document.getElementById('suppliersTable').innerHTML = '<div>Error cargando proveedores</div>'; 
     }
+}
 
-    window.openSupplierModal = () => {
-    if (currentUser?.role !== 'admin') {
-        showAlert('Solo administradores pueden crear proveedores', 'error');
-        return;
-    }
-    
-    const formHtml = `
-        <form id="supplierForm">
-            <div class="form-group">
-                <label>🏢 Nombre de la Empresa *</label>
-                <input type="text" id="supplierName" required placeholder="Ej: Distribuidora ABC">
-            </div>
-            <div class="form-group">
-                <label>📞 Teléfono</label>
-                <input type="tel" id="supplierPhone" placeholder="Opcional">
-            </div>
-            <div class="form-group">
-                <label>📍 Dirección</label>
-                <textarea id="supplierAddress" rows="2" placeholder="Opcional"></textarea>
-            </div>
-            <div class="form-group">
-                <label>📧 Correo Electrónico</label>
-                <input type="email" id="supplierEmail" placeholder="Opcional">
-            </div>
-            <button type="submit">➕ Crear Proveedor</button>
-        </form>
-    `;
-    
-    openModal('Nuevo Proveedor', formHtml);
-    
-    document.getElementById('supplierForm').onsubmit = async (e) => {
-        e.preventDefault();
-        const empresa = document.getElementById('supplierName').value.trim();
-        const telefono = document.getElementById('supplierPhone').value;
-        const direccion = document.getElementById('supplierAddress').value;
-        const correo = document.getElementById('supplierEmail').value;
+// Función para eliminar proveedor
+window.deleteSupplier = async (id) => {
+    // Primero obtener el nombre del proveedor para el mensaje
+    try {
+        const res = await fetch(`${API_URL}/suppliers`, { credentials: 'include' });
+        const suppliers = await res.json();
+        const supplier = suppliers.find(s => s.ID_Proveedor == id);
+        const supplierName = supplier ? supplier.Empresa : 'este proveedor';
         
-        if (!empresa) {
-            showAlert('El nombre de la empresa es requerido', 'error');
-            return;
-        }
+        if(!confirm(`¿Eliminar proveedor "${supplierName}"?\n\nSe eliminará solo si no tiene productos asociados.`)) return;
         
-        try {
-            const response = await fetch(`${API_URL}/suppliers`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ 
-                    empresa: empresa, 
-                    telefono: telefono, 
-                    direccion: direccion, 
-                    correo: correo 
-                })
-            });
-            
-            const data = await response.json();
-            
-            if (response.ok && data.success) {
-                showAlert(`✓ Proveedor "${empresa}" creado exitosamente`, 'success');
-                closeModal();
-                await refreshSelectsCache(); // Refrescar caché
-                loadSuppliers();
-                // Si el modal de productos está abierto, actualizar sus selects
-                if (document.getElementById('proveedor_id')) {
-                    await loadSelectsForModal();
-                    const provSelect = document.getElementById('proveedor_id');
-                    if (provSelect && window.cachedSuppliers) {
-                        let provOptions = '<option value="">-- Seleccionar proveedor --</option>';
-                        window.cachedSuppliers.forEach(p => {
-                            provOptions += `<option value="${p.ID_Proveedor}">${escapeHtml(p.Empresa)}</option>`;
-                        });
-                        provSelect.innerHTML = provOptions;
-                    }
+        const response = await fetch(`${API_URL}/suppliers/${id}`, { 
+            method: 'DELETE',
+            credentials: 'include'
+        });
+        
+        const result = await response.json();
+        
+        if(response.ok && result.success) {
+            showAlert(result.message || 'Proveedor eliminado', 'success');
+            loadSuppliers();
+            await refreshSelectsCache();
+            // Actualizar selects si el modal de productos está abierto
+            if (document.getElementById('proveedor_id')) {
+                await loadSelectsForModal();
+                const provSelect = document.getElementById('proveedor_id');
+                if (provSelect && window.cachedSuppliers) {
+                    let provOptions = '<option value="">-- Seleccionar proveedor --</option>';
+                    window.cachedSuppliers.forEach(p => {
+                        provOptions += `<option value="${p.ID_Proveedor}">${escapeHtml(p.Empresa)}</option>`;
+                    });
+                    provSelect.innerHTML = provOptions;
                 }
-            } else {
-                showAlert(data.error || 'Error al crear proveedor', 'error');
             }
-        } catch (error) {
-            showAlert('Error de conexión', 'error');
+        } else {
+            showAlert(result.error || 'Error al eliminar proveedor', 'error');
         }
-    };
+    } catch (error) {
+        showAlert('Error de conexión', 'error');
+    }
+};
+
+// Función para cargar datos del proveedor a editar
+async function loadSupplierData(supplierId) {
+    try {
+        const response = await fetch(`${API_URL}/suppliers`, { credentials: 'include' });
+        const suppliers = await response.json();
+        const supplier = suppliers.find(s => s.ID_Proveedor == supplierId);
+        
+        if (supplier) {
+            document.getElementById('supplierName').value = supplier.Empresa || '';
+            document.getElementById('supplierPhone').value = supplier.Telefono || '';
+            document.getElementById('supplierAddress').value = supplier.Direccion || '';
+            document.getElementById('supplierEmail').value = supplier.Correo || '';
+        }
+    } catch (error) {
+        showAlert('Error cargando datos del proveedor', 'error');
+    }
+}
+
+// Función para editar proveedor
+window.editSupplier = async (id) => {
+    openSupplierModal(id);
 };
 // ======================= EMPLEADOS (solo admin con gestión de roles) =======================
 async function loadEmployees() {
@@ -1085,30 +1106,30 @@ async function loadEmployees() {
                 <td>${e.Correo || '-'}</td>
                 <td>`;
             
-            // Mostrar botones según el caso
+            // Botones de acción
             if (!isCurrentUser) {
-                if (isAdmin) {
-                    html += `<button class="danger" onclick="demoteToCajero(${e.ID_Empleado}, '${escapeHtml(e.Nombre)}')" style="background:#c0392b;">⬇️ Degradar a Cajero</button>`;
-                } else {
-                    html += `<button onclick="promoteToAdmin(${e.ID_Empleado}, '${escapeHtml(e.Nombre)}')">👑 Ascender a Admin</button>`;
-                }
+                html += `<button onclick="editEmployee(${e.ID_Empleado})" style="background:#2c2f3a; color:#f39c12; margin-right:8px;">✏️ Editar</button>`;
+                html += `<button class="danger" onclick="deleteEmployee(${e.ID_Empleado})">🗑️ Eliminar</button>`;
             } else {
                 html += `<span style="color:#888;">🔒 No puedes modificarte</span>`;
             }
             
-            html += `</td></tr>`;
+            html += `</td>
+             </tr>`;
         });
         
-        html += `</tbody></table></div>
-            <div style="margin-top: 20px; padding: 16px; background: #1a1d26; border-radius: 16px;">
-                <h4 style="color: #f39c12; margin-bottom: 8px;">📋 Notas:</h4>
-                <ul style="color: #aaa; font-size: 0.85rem; margin-left: 20px;">
-                    <li>El primer usuario registrado automáticamente es Administrador</li>
-                    <li>Solo los Administradores pueden registrar nuevos empleados</li>
-                    <li>Los Administradores pueden ascender Cajeros y degradar Administradores (excepto el último)</li>
-                    <li>No puedes modificar tu propio rol por seguridad</li>
-                </ul>
-            </div>`;
+        html += `</tbody>
+            </table>
+        </div>
+        <div style="margin-top: 20px; padding: 16px; background: #1a1d26; border-radius: 16px;">
+            <h4 style="color: #f39c12; margin-bottom: 8px;">📋 Gestión de Empleados:</h4>
+            <ul style="color: #aaa; font-size: 0.85rem; margin-left: 20px;">
+                <li>✏️ <strong>Editar</strong> - Modificar información y puesto del empleado</li>
+                <li>🗑️ <strong>Eliminar</strong> - Eliminar empleado (no puedes eliminarte a ti mismo)</li>
+                <li>No se puede eliminar al <strong>único administrador</strong> del sistema</li>
+                <li>Los registros (productos, movimientos) se reasignan automáticamente</li>
+            </ul>
+        </div>`;
         
         document.getElementById('employeesTable').innerHTML = html;
     } catch(e) { 
@@ -1116,65 +1137,46 @@ async function loadEmployees() {
     }
 }
 
-// Función para ascender a administrador
-window.promoteToAdmin = async (employeeId, employeeName) => {
-    if (currentUser?.role !== 'admin') {
-        showAlert('Solo administradores pueden realizar esta acción', 'error');
-        return;
-    }
-    
-    if (confirm(`¿Ascender a "${employeeName}" a Administrador?\n\nEste usuario podrá registrar nuevos empleados y gestionar roles.`)) {
-        try {
-            const response = await fetch(`${API_URL}/employees/${employeeId}/promote`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include'
-            });
-            
-            const data = await response.json();
-            
-            if (response.ok && data.success) {
-                showAlert(`✓ ${employeeName} ahora es Administrador`, 'success');
-                loadEmployees(); // Recargar la tabla
-            } else {
-                showAlert(data.error || 'Error al ascender empleado', 'error');
-            }
-        } catch (error) {
-            showAlert('Error de conexión', 'error');
+// Función para eliminar empleado
+window.deleteEmployee = async (id) => {
+    try {
+        // Obtener información del empleado
+        const res = await fetch(`${API_URL}/employees`, { credentials: 'include' });
+        const employees = await res.json();
+        const employee = employees.find(e => e.ID_Empleado == id);
+        
+        if (!employee) {
+            showAlert('Empleado no encontrado', 'error');
+            return;
         }
+        
+        const isAdmin = employee.Puesto === 'Administrador';
+        let warningMsg = '';
+        
+        if (isAdmin) {
+            warningMsg = '\n\n⚠️ ADVERTENCIA: Este empleado es ADMINISTRADOR.\nSi lo eliminas, sus productos y movimientos serán reasignados a tu cuenta.';
+        }
+        
+        if (!confirm(`¿Eliminar empleado "${employee.Nombre}"?${warningMsg}\n\nEsta acción no se puede deshacer.`)) return;
+        
+        const response = await fetch(`${API_URL}/employees/${id}`, { 
+            method: 'DELETE',
+            credentials: 'include'
+        });
+        
+        const result = await response.json();
+        
+        if(response.ok && result.success) {
+            showAlert(result.message || 'Empleado eliminado', 'success');
+            loadEmployees();
+        } else {
+            showAlert(result.error || 'Error al eliminar empleado', 'error');
+        }
+    } catch (error) {
+        showAlert('Error de conexión', 'error');
     }
 };
 
-// Función para degradar a cajero
-window.demoteToCajero = async (employeeId, employeeName) => {
-    if (currentUser?.role !== 'admin') {
-        showAlert('Solo administradores pueden realizar esta acción', 'error');
-        return;
-    }
-    
-    if (confirm(`¿Degradar a "${employeeName}" a Cajero?\n\nEste usuario perderá privilegios de administrador.`)) {
-        try {
-            const response = await fetch(`${API_URL}/employees/${employeeId}/demote`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include'
-            });
-            
-            const data = await response.json();
-            
-            if (response.ok && data.success) {
-                showAlert(`✓ ${employeeName} ahora es Cajero`, 'success');
-                loadEmployees(); // Recargar la tabla
-            } else {
-                showAlert(data.error || 'Error al cambiar puesto', 'error');
-            }
-        } catch (error) {
-            showAlert('Error de conexión', 'error');
-        }
-    }
-};
-
-// Modificar openEmployeeModal para reflejar la nueva política
 // Mejorar openEmployeeModal
 window.openEmployeeModal = () => {
     if (currentUser?.role !== 'admin') {
