@@ -1000,6 +1000,98 @@
     }
 }
 
+// Reemplaza la función openSupplierModal existente con esta:
+window.openSupplierModal = async (supplierId = null) => {
+    if (currentUser?.role !== 'admin') {
+        showAlert('Solo administradores pueden gestionar proveedores', 'error');
+        return;
+    }
+    
+    let supplierData = null;
+    let isEditing = false;
+    
+    if (supplierId) {
+        isEditing = true;
+        // Cargar datos para edición
+        try {
+            const res = await fetch(`${API_URL}/suppliers`, { credentials: 'include' });
+            const suppliers = await res.json();
+            supplierData = suppliers.find(s => s.ID_Proveedor == supplierId);
+            if (!supplierData) {
+                showAlert('Proveedor no encontrado', 'error');
+                return;
+            }
+        } catch (error) {
+            showAlert('Error cargando datos del proveedor', 'error');
+            return;
+        }
+    }
+    
+    const formHtml = `
+        <form id="supplierForm">
+            <div class="form-group">
+                <label>🏢 Empresa *</label>
+                <input type="text" id="supplierName" required value="${supplierData ? escapeHtml(supplierData.Empresa) : ''}">
+            </div>
+            <div class="form-group">
+                <label>📞 Teléfono</label>
+                <input type="text" id="supplierPhone" value="${supplierData ? escapeHtml(supplierData.Telefono || '') : ''}">
+            </div>
+            <div class="form-group">
+                <label>📍 Dirección</label>
+                <input type="text" id="supplierAddress" value="${supplierData ? escapeHtml(supplierData.Direccion || '') : ''}">
+            </div>
+            <div class="form-group">
+                <label>📧 Correo Electrónico</label>
+                <input type="email" id="supplierEmail" value="${supplierData ? escapeHtml(supplierData.Correo || '') : ''}">
+            </div>
+            <button type="submit">${isEditing ? '💾 Actualizar Proveedor' : '➕ Crear Proveedor'}</button>
+        </form>
+    `;
+    
+    openModal(isEditing ? 'Editar Proveedor' : 'Nuevo Proveedor', formHtml);
+    
+    document.getElementById('supplierForm').onsubmit = async (e) => {
+        e.preventDefault();
+        
+        const data = {
+            empresa: document.getElementById('supplierName').value.trim(),
+            telefono: document.getElementById('supplierPhone').value,
+            direccion: document.getElementById('supplierAddress').value,
+            correo: document.getElementById('supplierEmail').value
+        };
+        
+        if (!data.empresa) {
+            showAlert('El nombre de la empresa es requerido', 'error');
+            return;
+        }
+        
+        const url = isEditing ? `${API_URL}/suppliers/${supplierId}` : `${API_URL}/suppliers`;
+        const method = isEditing ? 'PUT' : 'POST';
+        
+        try {
+            const response = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok && result.success) {
+                showAlert(isEditing ? 'Proveedor actualizado' : 'Proveedor creado', 'success');
+                closeModal();
+                loadSuppliers(); // Recargar la tabla
+                await refreshSelectsCache(); // Actualizar caché para otros modales
+            } else {
+                showAlert(result.error || 'Error al guardar', 'error');
+            }
+        } catch (error) {
+            showAlert('Error de conexión', 'error');
+        }
+    };
+};
 // Función para eliminar proveedor
 window.deleteSupplier = async (id) => {
     // Primero obtener el nombre del proveedor para el mensaje
@@ -1177,6 +1269,99 @@ window.deleteEmployee = async (id) => {
     }
 };
 
+// Función para editar empleado
+window.editEmployee = async (id) => {
+    if (currentUser?.role !== 'admin') {
+        showAlert('Solo administradores pueden editar empleados', 'error');
+        return;
+    }
+    
+    try {
+        // Obtener datos del empleado
+        const res = await fetch(`${API_URL}/employees`, { credentials: 'include' });
+        const employees = await res.json();
+        const employee = employees.find(e => e.ID_Empleado == id);
+        
+        if (!employee) {
+            showAlert('Empleado no encontrado', 'error');
+            return;
+        }
+        
+        const formHtml = `
+            <form id="editEmployeeForm">
+                <div class="form-group">
+                    <label>👤 Nombre de Usuario</label>
+                    <input type="text" id="editEmpUsername" value="${escapeHtml(employee.Nombre)}" required>
+                </div>
+                <div class="form-group">
+                    <label>🔒 Nueva Contraseña (dejar vacío para no cambiar)</label>
+                    <input type="password" id="editEmpPassword" placeholder="Mínimo 4 caracteres">
+                </div>
+                <div class="form-group">
+                    <label>💼 Puesto</label>
+                    <select id="editEmpPuesto">
+                        <option value="Cajero" ${employee.Puesto === 'Cajero' ? 'selected' : ''}>Cajero</option>
+                        <option value="Administrador" ${employee.Puesto === 'Administrador' ? 'selected' : ''}>Administrador</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📱 Teléfono</label>
+                    <input type="text" id="editEmpTelefono" value="${employee.Telefono || ''}">
+                </div>
+                <div class="form-group">
+                    <label>📧 Correo</label>
+                    <input type="email" id="editEmpCorreo" value="${employee.Correo || ''}">
+                </div>
+                <button type="submit">💾 Guardar Cambios</button>
+            </form>
+        `;
+        
+        openModal(`Editar Empleado: ${employee.Nombre}`, formHtml);
+        
+        document.getElementById('editEmployeeForm').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const updateData = {
+                nombre: document.getElementById('editEmpUsername').value,
+                telefono: document.getElementById('editEmpTelefono').value,
+                correo: document.getElementById('editEmpCorreo').value,
+                puesto: document.getElementById('editEmpPuesto').value
+            };
+            
+            const newPassword = document.getElementById('editEmpPassword').value;
+            if (newPassword) {
+                if (newPassword.length < 4) {
+                    showAlert('La contraseña debe tener al menos 4 caracteres', 'error');
+                    return;
+                }
+                updateData.password = newPassword;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/employees/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(updateData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    showAlert('Empleado actualizado', 'success');
+                    closeModal();
+                    loadEmployees();
+                } else {
+                    showAlert(result.error || 'Error al actualizar', 'error');
+                }
+            } catch (error) {
+                showAlert('Error de conexión', 'error');
+            }
+        };
+    } catch (error) {
+        showAlert('Error cargando datos del empleado', 'error');
+    }
+};
 // Mejorar openEmployeeModal
 window.openEmployeeModal = () => {
     if (currentUser?.role !== 'admin') {
